@@ -1,0 +1,11 @@
+{
+  "appId": "com.codingwithtom.goaltracker",
+  "appName": "Goal Tracker",
+  "webDir": "dist/mobile",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "auto"
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
