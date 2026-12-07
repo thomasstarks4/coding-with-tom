@@ -42,17 +42,17 @@ export default function About() {
             <p className="leading-relaxed text-zinc-300">
               At IMT Insurance I modernized legacy systems and improved API
               performance. At Makai Watersports I built React frontends with
-              robust form validation and optimized SQL backends. I also develop
-              games in Godot and ship web tools like{" "}
+              robust form validation and optimized SQL backends. I build tools
+              for elementary students through Tom's Learning Hub and share my
+              Godot projects at{" "}
               <a
-                href="https://www.myrepbro.com"
+                href="https://billsweezygames.com/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-sky-400 hover:text-sky-300"
               >
-                MyRepBro
-              </a>{" "}
-              and Tom's Learning Hub for elementary education.
+                billsweezygames.com
+              </a>.
             </p>
           </Card>
 

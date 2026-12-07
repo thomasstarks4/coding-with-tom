@@ -4,7 +4,61 @@ export const TIER = {
   HIDDEN: "hidden",
 };
 
+export const gameStudio = {
+  id: "billsweezy-games",
+  path: "https://billsweezygames.com/",
+  label: "BillSWEEZY Games",
+  description: "My browser game studio, with original games and community forums where players can talk about each release.",
+  category: "Games",
+  tier: TIER.FEATURED,
+  featuredOrder: 1,
+  external: true,
+  tech: [],
+};
+
+export const studioGames = [
+  {
+    id: "tiny-jump",
+    path: "https://billsweezygames.com/games/tiny-jump",
+    label: "Tiny Jump: Time Attack",
+    description: "Race through three platforming chapters, from the forest approach to the moonlit walls of the Warden’s Keep.",
+    genre: "Action platformer",
+    cover: "/images/billsweezy-games/tiny-jump.webp",
+    category: "Games",
+    tier: TIER.LISTED,
+    external: true,
+    tech: [],
+  },
+  {
+    id: "everforge",
+    path: "https://billsweezygames.com/games/everforge",
+    label: "Everforge: The Maker’s Trial",
+    description: "Take a blacksmith through three arena trials. Time your parries and forge a stronger hammer between bouts.",
+    genre: "Arena RPG",
+    cover: "/images/billsweezy-games/everforge.webp",
+    category: "Games",
+    tier: TIER.LISTED,
+    external: true,
+    tech: [],
+  },
+  {
+    id: "inkfold",
+    path: "https://billsweezygames.com/games/inkfold",
+    label: "Inkfold",
+    description: "Bind paper creatures called Folds and battle with ink inside a living book, the Grand Codex.",
+    genre: "Turn-based RPG",
+    cover: "/images/billsweezy-games/inkfold.webp",
+    accessNote: "Verified account required",
+    category: "Games",
+    tier: TIER.LISTED,
+    external: true,
+    tech: [],
+  },
+];
+
 export const projects = [
+  gameStudio,
+  ...studioGames,
   {
     id: "learning-hub",
     path: "/sentence-starters",
@@ -13,7 +67,7 @@ export const projects = [
       "Reading and writing tools for elementary students — sentence starters, word highlighting, and guided writing.",
     category: "Education",
     tier: TIER.FEATURED,
-    featuredOrder: 1,
+    featuredOrder: 2,
     external: false,
     tech: ["React", "Tailwind"],
   },
@@ -24,7 +78,7 @@ export const projects = [
     description: "Printable math worksheet generator for Grades 1–2.",
     category: "Education",
     tier: TIER.FEATURED,
-    featuredOrder: 2,
+    featuredOrder: 3,
     external: false,
     tech: ["React"],
   },
@@ -34,8 +88,8 @@ export const projects = [
     label: "JavaScript IDE",
     description: "In-browser code editor with live preview for quick experiments.",
     category: "Development",
-    tier: TIER.FEATURED,
-    featuredOrder: 3,
+    tier: TIER.HIDDEN,
+    featuredOrder: null,
     external: false,
     tech: ["React", "JavaScript"],
   },
@@ -45,8 +99,8 @@ export const projects = [
     label: "Spirit Quest: Spirit Sword",
     description: "Turn-based RPG with skill trees, equipment, and persistent saves.",
     category: "Games",
-    tier: TIER.FEATURED,
-    featuredOrder: 4,
+    tier: TIER.HIDDEN,
+    featuredOrder: null,
     external: false,
     tech: ["React", "Framer Motion"],
   },
@@ -57,7 +111,7 @@ export const projects = [
     description: "Peer-to-peer messaging with no central server storing your conversations.",
     category: "Communication",
     tier: TIER.FEATURED,
-    featuredOrder: 5,
+    featuredOrder: 4,
     external: false,
     tech: ["React", "PeerJS"],
   },
@@ -67,8 +121,8 @@ export const projects = [
     label: "Plant Label Studio",
     description: "Design and export printable plant labels for gardens and classrooms.",
     category: "Utility",
-    tier: TIER.FEATURED,
-    featuredOrder: 6,
+    tier: TIER.HIDDEN,
+    featuredOrder: null,
     external: false,
     tech: ["React", "TypeScript", "html2canvas"],
   },
@@ -78,8 +132,8 @@ export const projects = [
     label: "Progress Tracker",
     description: "Track project milestones with authentication and a dashboard view.",
     category: "Productivity",
-    tier: TIER.FEATURED,
-    featuredOrder: 7,
+    tier: TIER.HIDDEN,
+    featuredOrder: null,
     external: false,
     tech: ["React", "PHP"],
   },
@@ -89,7 +143,7 @@ export const projects = [
     label: "Forest Platformer",
     description: "Side-scrolling platformer with custom canvas physics and pixel art.",
     category: "Games",
-    tier: TIER.LISTED,
+    tier: TIER.HIDDEN,
     featuredOrder: null,
     external: false,
     tech: ["React", "Canvas"],
@@ -100,7 +154,7 @@ export const projects = [
     label: "MyRepBro",
     description: "Workout and fitness tracking web app for gym enthusiasts.",
     category: "Health",
-    tier: TIER.LISTED,
+    tier: TIER.HIDDEN,
     featuredOrder: null,
     external: true,
     tech: ["React", "PHP", "MySQL"],
@@ -200,8 +254,10 @@ export function searchVisibleProjects(query) {
   return getVisibleProjects().filter(
     (p) =>
       p.label.toLowerCase().includes(q) ||
+      (p.external && p.path.toLowerCase().includes(q)) ||
       p.description.toLowerCase().includes(q) ||
       p.category.toLowerCase().includes(q) ||
+      p.genre?.toLowerCase().includes(q) ||
       p.tech.some((t) => t.toLowerCase().includes(q)),
   );
 }

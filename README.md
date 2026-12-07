@@ -49,7 +49,7 @@ src/
 See [deployment settings and release prerequisites](docs/HOSTINGER.md). GitHub Actions verifies every master push and produces a deployable artifact.
 
 1. `npm run build` — outputs to `dist/` (includes `public/.htaccess`, `robots.txt`, `sitemap.xml`, and `public/famtalk/`)
-2. Upload **contents of `dist/`** to `public_html/`
+2. GitHub Actions publishes verified `dist/` files to the `hostinger` branch after a successful `master` build. In hPanel, deploy this branch to the site's `public_html/` using the steps above.
 3. PHP APIs use rules in `public/.htaccess` to bypass SPA rewrite (`/famtalk/api/`, `/store/api/`, …)
 
 **FamTalk API:** `public/famtalk/api/` — MySQL pull/push + auth + Expo push notify for the family Android app. See `public/famtalk/api/DEPLOY.md`. On Hostinger: import `schema.sql` (or push-token migration), copy `config.local.php.example` → `config.local.php`, fill DB credentials.
