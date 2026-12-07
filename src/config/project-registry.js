@@ -106,6 +106,18 @@ export const projects = [
     tech: ["React", "PHP", "MySQL"],
   },
   {
+    id: "goal-tracker",
+    path: "/goal-tracker/",
+    label: "Goal Tracker",
+    description: "Link daily tasks and schedules to weekly and monthly goals.",
+    category: "Productivity",
+    tier: TIER.LISTED,
+    featuredOrder: null,
+    external: false,
+    reloadDocument: true,
+    tech: ["PHP", "Capacitor"],
+  },
+  {
     id: "meal-tracker",
     path: "/meal-tracker",
     label: "Meal Tracking Guru",

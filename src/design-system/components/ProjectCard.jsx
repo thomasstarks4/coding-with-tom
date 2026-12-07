@@ -43,7 +43,7 @@ export default function ProjectCard({ project }) {
   }
 
   return (
-    <Link to={path} className="block h-full">
+    <Link to={path} reloadDocument={project.reloadDocument} className="block h-full">
       {inner}
     </Link>
   );
