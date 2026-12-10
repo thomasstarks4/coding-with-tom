@@ -6,13 +6,15 @@
   const byId = id => document.getElementById(id);
   const levels = ["day", "week", "month"];
   const names = { day: "Day", week: "Week", month: "Month" };
-  const agendaNames = { day: "Daily plan", week: "Weekly goals", month: "Monthly goals" };
+  const agendaNames = { day: "Daily tasks", week: "Weekly goals", month: "Monthly goals" };
   const singular = { day: "task", week: "weekly goal", month: "monthly goal" };
-  const blankCopy = {
-    day: "Add a time to schedule a task, or leave it open for today.",
-    week: "Set a goal for the week and link daily tasks as you plan.",
-    month: "Set a goal for the month and link the weeks that support it."
+  const emptyHeadings = { day: "A clear page.", week: "An open week.", month: "An open month." };
+  const emptyPrompts = {
+    day: "Start with one thing you want to do.",
+    week: "What would you like to finish this week?",
+    month: "What would you like to work toward this month?"
   };
+  const quickDrafts = new Map();
   const dialog = byId("editor");
   let store;
   let level = "day";
@@ -33,6 +35,20 @@
     element.type = "button";
     element.dataset.action = action;
     return element;
+  }
+
+  function icon(name) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const use = document.createElementNS(svg.namespaceURI, "use");
+    svg.setAttribute("class", "ico");
+    svg.setAttribute("aria-hidden", "true");
+    use.setAttribute("href", "#i-" + name);
+    svg.append(use);
+    return svg;
+  }
+
+  function draftKey() {
+    return level + "/" + model.periodStart(level, date);
   }
 
   const formatters = new Map();
@@ -79,9 +95,14 @@
     }
     const newHash = "#" + nextLevel + "/" + nextDate;
     if (addToHistory && location.hash !== newHash) history.pushState(null, "", newHash);
+    const moved = level !== nextLevel || date !== nextDate;
     level = nextLevel;
     date = nextDate;
     render();
+    if (moved) {
+      window.PlannerMotion?.transitionIn(byId("calendar").firstElementChild);
+      window.PlannerMotion?.transitionIn(byId("items"));
+    }
   }
 
   function readRoute() {
@@ -156,14 +177,25 @@
       else tab.removeAttribute("aria-current");
     }
     byId("add-label").textContent = level === "day" ? "Add task" : "Add goal";
-    byId("period-kicker").textContent = level === "day" ? format(date, { weekday: "long" }) :
-      (level === "week" ? "Week of" : "Monthly calendar");
-    byId("period-title").textContent = periodLabel(level, date);
+    const dayTitle = date === model.today() ? "Today’s" : format(date, { weekday: "long" }) + "’s";
+    const header = level === "day" ? dayTitle : level === "week" ? "Weekly" : "Monthly";
+    byId("period-title").replaceChildren(header + " ", node("em", "", "plan"));
+    byId("period-kicker").textContent = level === "day" ? format(date, { weekday: "long", month: "long", day: "numeric" }) : periodLabel(level, date);
+    byId("calendar-title").textContent = format(date, { month: "long", year: "numeric" });
+    byId("jump-date").value = date;
     document.querySelector('[data-action="previous"]').setAttribute("aria-label", "Previous " + level);
     document.querySelector('[data-action="next"]').setAttribute("aria-label", "Next " + level);
     byId("calendar").replaceChildren(level === "month" ? monthGrid(occupied) : weekStrip(occupied));
     byId("agenda-title").textContent = agendaNames[level];
-    byId("item-count").textContent = countLabel(entries.length, level === "day" ? "task" : "goal");
+    byId("item-count").textContent = String(entries.length);
+    byId("item-count").setAttribute("aria-label", countLabel(entries.length, level === "day" ? "task" : "goal"));
+    const quick = byId("quick-title");
+    quick.placeholder = level === "day" ? "Write a task…" : "Write a " + singular[level] + "…";
+    quick.setAttribute("aria-label", "New " + singular[level] + " title");
+    quick.value = quickDrafts.get(draftKey()) || "";
+    byId("quick-submit").disabled = !quick.value.trim();
+    byId("quick-submit").setAttribute("aria-label", "Save " + singular[level]);
+    byId("quick-submit").title = "Save " + singular[level];
     renderAgenda(entries);
     renderProgress(entries);
     renderRelated();
@@ -177,8 +209,7 @@
       const empty = node("div", "empty");
       const icon = node("span", "paper-icon");
       icon.setAttribute("aria-hidden", "true");
-      empty.append(icon, node("h3", "", level === "day" ? "No tasks for this day" : "No goals for this " + level),
-        node("p", "", blankCopy[level]), button("add", "empty-action", "Add a " + singular[level]));
+      empty.append(icon, node("h3", "", emptyHeadings[level]), node("p", "", emptyPrompts[level]));
       container.append(empty);
       return;
     }
@@ -234,15 +265,14 @@
     const count = entries.filter(item => item.done).length;
     const percentage = entries.length ? Math.round(100 * count / entries.length) : 0;
     byId("progress-title").textContent = names[level] + " progress";
-    const wrap = node("div", "progress-summary");
-    const ring = node("div", "ring");
-    ring.style.setProperty("--progress", percentage + "%");
-    ring.append(node("span", "", percentage + "%"));
-    const copy = node("div");
-    copy.append(node("strong", "", count + " of " + entries.length + " complete"),
-      node("small", "", level === "day" ? "Daily tasks" : agendaNames[level]));
-    wrap.append(ring, copy);
-    byId("progress").replaceChildren(wrap);
+    byId("progress-number").textContent = String(percentage);
+    const track = document.querySelector(".progress-track");
+    track.setAttribute("aria-valuenow", String(percentage));
+    track.firstElementChild.style.width = percentage + "%";
+    byId("progress-note").textContent = entries.length
+      ? count + " of " + countLabel(entries.length, level === "day" ? "task" : "goal") + " complete"
+      : "No " + (level === "day" ? "tasks" : "goals") + " planned yet";
+    window.PlannerLandscape?.setProgress(percentage / 100);
   }
 
   function renderRelated() {
@@ -253,9 +283,11 @@
       link.dataset.view = target;
       const copy = node("span");
       copy.append(node("strong", "", agendaNames[target]), node("small", "", periodLabel(target, date)));
-      const icon = node("span", "chevron");
-      icon.setAttribute("aria-hidden", "true");
-      link.append(copy, icon);
+      const mark = node("span", "related-mark");
+      mark.append(icon(target === "month" ? "peak" : target === "week" ? "flag" : "day"));
+      const arrow = node("span", "chevron");
+      arrow.setAttribute("aria-hidden", "true");
+      link.append(mark, copy, arrow);
       wrap.append(link);
     }
   }
@@ -330,8 +362,11 @@
     editing = { id: item ? item.id : null, level: item ? item.level : level };
     const scope = editing.level;
     byId("editor-heading").textContent = (item ? "Edit " : "Add ") + singular[scope];
-    byId("edit-title").value = item ? item.title : "";
-    byId("edit-date").value = item ? item.date : date;
+    byId("edit-title").value = item ? item.title : quickDrafts.get(draftKey()) || "";
+    byId("edit-options").open = Boolean(item && (item.time || item.parentId));
+    byId("options-label").textContent = scope === "month" ? "Schedule" : "Schedule & link";
+    // Weekly and monthly goals store the start of the period. Keep the day the user selected.
+    byId("edit-date").value = item && item.date !== model.periodStart(scope, date) ? item.date : date;
     byId("edit-time").value = item ? item.time : "";
     byId("time-field").hidden = scope !== "day";
     byId("date-label").textContent = scope === "day" ? "Date" : "Date in this " + scope;
@@ -360,6 +395,7 @@
     if (!dialog.open) {
       returnFocus = document.activeElement;
       dialog.showModal();
+      window.PlannerMotion?.transitionIn(byId("edit-form"));
     }
     byId("edit-title").focus();
   }
@@ -371,8 +407,8 @@
     byId("editor-error").hidden = false;
   }
 
-  function changed(message) {
-    render();
+  function changed(message, refresh = true) {
+    if (refresh) render();
     notify(message, store.canUndo());
     window.dispatchEvent(new Event("goaltracker:change"));
   }
@@ -396,7 +432,10 @@
         }
         break;
       }
-      case "open-day": navigate("day", control.dataset.date); break;
+      case "open-day":
+        navigate("day", control.dataset.date);
+        byId("calendar").querySelector(".selected")?.focus({ preventScroll: true });
+        break;
       case "open-period": navigate(control.dataset.view, control.dataset.date || date); break;
       case "previous": navigate(level, model.shift(level, date, -1)); break;
       case "next": navigate(level, model.shift(level, date, 1)); break;
@@ -406,6 +445,7 @@
         const item = store.toggle(id);
         changed(item.done ? "Marked complete." : "Marked as open.");
         focusItem(id, "toggle");
+        if (item.done) window.PlannerMotion?.complete(document.querySelector('[data-action="toggle"][data-id="' + id + '"]'));
         break;
       }
       case "delete":
@@ -437,6 +477,39 @@
     } catch (error) { showError(error); }
   });
 
+  byId("quick-title").addEventListener("input", event => {
+    const value = event.target.value;
+    if (value) quickDrafts.set(draftKey(), value);
+    else quickDrafts.delete(draftKey());
+    byId("quick-submit").disabled = !value.trim();
+  });
+  byId("quick-add").addEventListener("submit", event => {
+    event.preventDefault();
+    const title = byId("quick-title").value.trim();
+    if (!store || !title) return;
+    try {
+      const item = store.add({ level, date, title });
+      quickDrafts.delete(draftKey());
+      changed(level === "day" ? "Task added." : "Goal added.");
+      const row = document.querySelector('[data-action="edit"][data-id="' + item.id + '"]')?.closest(".item-row");
+      if (row) window.PlannerMotion?.transitionIn(row);
+      byId("quick-title").focus({ preventScroll: true });
+    } catch (error) { showError(error); }
+  });
+  byId("jump-date").addEventListener("change", event => {
+    if (!event.target.value || !store) return;
+    try { navigate(level, event.target.value); }
+    catch (error) { event.target.value = date; showError(error); }
+  });
+  document.querySelector("[data-home]").addEventListener("click", event => {
+    event.preventDefault();
+    if (store) navigate("day", model.today());
+  });
+  document.querySelector(".skip").addEventListener("click", event => {
+    event.preventDefault();
+    byId("quick-title").focus();
+  });
+
   byId("edit-date").addEventListener("change", () => {
     try { renderParents(byId("edit-parent").value); updateDateHint(); }
     catch (error) { showError(error); }
@@ -456,9 +529,10 @@
         time: editing.level === "day" ? byId("edit-time").value : "",
         parentId: byId("edit-parent").value || null };
       const item = editing.id ? store.update(editing.id, input) : store.add(input);
+      if (!editing.id) quickDrafts.delete(draftKey());
       dialog.close();
       navigate(item.level, key);
-      changed("Saved to your plan.");
+      changed("Saved to your plan.", false);
       focusItem(item.id);
     } catch (error) { showError(error); }
   });
@@ -485,10 +559,11 @@
     window.goalTrackerTransfer = { store, refresh: render, onImport: () => changed("Plan imported.") };
     window.GoalTracker = { store, navigate, refresh: render, notify };
     window.dispatchEvent(new Event("goaltracker:ready"));
+    window.PlannerMotion?.entrance(document.querySelectorAll(".hero-copy, .calendar-panel, .agenda, .progress-card"));
   } catch (error) {
     byId("period-title").textContent = "Your plan could not be opened";
     byId("items").append(node("p", "empty", error.message));
-    document.querySelectorAll("main button").forEach(control => { control.disabled = true; });
-    document.querySelector(".tracker-footer > span").textContent = "Device storage unavailable";
+    document.querySelectorAll("main button, main input, .masthead button").forEach(control => { control.disabled = true; });
+    byId("storage-status").textContent = "Device storage unavailable";
   }
 })();
