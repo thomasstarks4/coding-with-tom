@@ -20,7 +20,9 @@
     "@testing-library/user-event": "^14.5.2",
     "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.4.20",
+    "canvas-confetti": "1.9.4",
     "jsdom": "^25.0.1",
+    "motion": "15.0.2",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
     "vite": "^6.0.5",
@@ -28,6 +30,8 @@
   },
   "scripts": {
     "dev": "vite",
+    "build:tracker-motion": "node scripts/build-tracker-motion.mjs",
+    "prebuild": "npm run build:tracker-motion",
     "build": "node scripts/build.mjs",
     "preview": "vite preview",
     "test": "vitest run",
