@@ -3,6 +3,11 @@ User-agent: *
 Allow: /
 
 # Hidden apps — routes exist but are not promoted
+Disallow: /JavaScriptIDE
+Disallow: /games/spirit-quest
+Disallow: /games/forest-platformer
+Disallow: /label-maker
+Disallow: /progress-tracker
 Disallow: /meal-tracker
 Disallow: /simplydo
 Disallow: /birthday-invitation-maker

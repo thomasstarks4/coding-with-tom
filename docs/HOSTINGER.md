@@ -16,11 +16,17 @@ The math quiz plan is implemented on master: presets, custom quizzes, all three 
 
 The build excludes private config.local.php files and store runtime data. Keep credentials on the server. The Progress Tracker backend is server-managed and not in this repository; preserve /progress-tracker/api during deployment. The store is disabled and excluded from releases.
 
-GitHub Actions runs tests, PHP syntax checks, a production build, and output safety checks on master and pull requests. Its hostinger-site artifact contains the contents to deploy, including .htaccess.
+GitHub Actions tests the portfolio and Goal Tracker, checks the PHP endpoints, and verifies the production build on `master` and on pull requests. Its `hostinger-site` artifact includes the compiled site and Apache `.htaccess` files. The Android workflow produces a separate debug APK for testing.
 
 ## PHP/shared hosting: Advanced > Git
 
-This mode copies repository files; it does not turn the React source into a production site. Do not point public_html at the source master branch. Deploy the contents of the hostinger-site artifact (or local dist) to public_html, preserving existing server configuration and APIs. For automated Git deployment, publish those built contents to a dedicated deployment branch and select that branch in hPanel. The configured hosting mode/branch must be confirmed before enabling this automation.
+After a successful push to `master`, the `Publish Hostinger branch` job publishes the contents of the verified artifact at the root of the `hostinger` branch. A manual run on `master` follows the same process. Pull requests run verification only. Each changed build adds a commit to the release history. An identical build reuses the existing commit.
+
+Before connecting or switching the live site, back up `public_html` and the database. Preserve `famtalk/api/config.local.php`, the server-managed `progress-tracker/api/`, and any existing store data and configuration. Confirm the FamTalk migration below has been applied before deploying its API.
+
+In Hostinger hPanel, open **Websites → codingwithtom.com → Advanced → Git** and check the active repository, branch, and deployment directory. For this workflow, use `thomasstarks4/coding-with-tom`, branch `hostinger`, and the site's `public_html` document root. The branch contains the built files, so Hostinger can serve them directly. Use **Deploy** for the first release. To deploy future pushes automatically, configure auto-deployment in hPanel and verify it with a later push.
+
+A green GitHub run confirms that the release branch is ready. Check the deployment history in hPanel and verify the public endpoints below to confirm the live release.
 
 ## Node.js / React integration
 
@@ -35,6 +41,7 @@ Keep famtalk/api/config.local.php on the server (or configure the supported envi
 ## Verify after deployment
 
 - Homepage, /projects, /math/quiz and a refreshed deep link render.
+- Open `/goal-tracker/` from Projects, add a test goal, and refresh the page to check that it persists.
 - Math quiz preset and custom quizzes work in each attempt mode; improved scores persist.
 - /famtalk/api/auth.php?action=me returns JSON 401 without a token.
 - Existing Progress Tracker login and project requests still work.

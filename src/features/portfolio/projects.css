@@ -1,0 +1,104 @@
+.studio-gallery {
+  display: grid;
+  gap: 1rem;
+}
+
+.studio-game {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  overflow: hidden;
+  border: 1px solid #3f3f46;
+  border-radius: 0.875rem;
+  background: #18181b;
+  transition: border-color 160ms ease;
+}
+
+.studio-game:hover {
+  border-color: #a88d65;
+}
+
+.studio-game:focus-visible {
+  outline: 2px solid #7dd3fc;
+  outline-offset: 3px;
+}
+
+.studio-game-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.studio-game-lead {
+  align-items: end;
+  min-height: 23rem;
+}
+
+.studio-game-lead .studio-game-cover,
+.studio-game-lead::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.studio-game-lead .studio-game-cover {
+  object-position: 72% center;
+}
+
+.studio-game-lead::after {
+  content: "";
+  background: linear-gradient(0deg, #090c14 0%, rgb(9 12 20 / 92%) 14%, rgb(9 12 20 / 58%) 40%, transparent 70%);
+}
+
+.studio-game-lead .studio-game-copy {
+  max-width: 34rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.studio-game-lead h3 {
+  font-size: clamp(1.875rem, 3vw, 2.5rem);
+}
+
+.studio-game-compact {
+  grid-template-columns: minmax(5rem, 30%) 1fr;
+}
+
+.studio-game-compact .studio-game-cover {
+  position: absolute;
+  width: 30%;
+}
+
+.studio-game-compact .studio-game-copy {
+  grid-column: 2;
+  align-self: center;
+  padding: 1.125rem;
+}
+
+.studio-game-compact h3 {
+  font-size: 1.25rem;
+}
+
+@media (min-width: 48rem) {
+  .studio-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .studio-game-lead {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 64rem) {
+  .studio-gallery-full {
+    grid-template-columns: 1.22fr 1fr;
+  }
+
+  .studio-game-lead {
+    grid-column: 1;
+    grid-row: span 2;
+  }
+
+  .studio-game-compact {
+    min-height: 11.5rem;
+  }
+}
