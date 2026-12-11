@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f5ee">
+  <meta name="color-scheme" content="light">
+  <title>Goal Tracker · Coding with Tom</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./model.js"></script>
+  <script defer src="./effects.js"></script>
+  <script defer src="./landscape.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./transfer.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-day" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.7"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="i-week" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.6"/><path d="M7.5 3v4m9-4v4M4 10h16m-12 4v2m4-2v2m4-2v2"/></symbol>
+    <symbol id="i-month" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16.5" rx="2.6"/><path d="M4 9.5h16m-11 1v9m5.5-9v9M4 15h16"/></symbol>
+    <symbol id="i-transfer" viewBox="0 0 24 24"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4 4-4-4 4-4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-go" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-enter" viewBox="0 0 24 24"><path d="M19 6v6a2 2 0 0 1-2 2H5m5-5-5 5 5 5"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 1c5-5 9 5 15 0l-2 8c-5 4-9-4-13 0"/></symbol>
+    <symbol id="i-peak" viewBox="0 0 24 24"><path d="m2 19 8-14 5 9 3-5 5 10H2Z"/><path d="m7.5 9.5 2.5 2 2.5-2"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="m5 15 10-10 4 4L9 19l-5 1 1-5Zm8-8 4 4"/></symbol>
+  </svg>
+  <a class="skip" href="#quick-title">Skip to planner</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="#day" data-home aria-label="Goal Tracker, today">
+        <svg class="brand-stamp" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#173f3b"/><circle cx="26.5" cy="12" r="4.2" fill="#ffd087"/><path d="m5 28 10-15 7 11 4-6 9 12H5" fill="#a5c5a8"/><path d="m4 31 11-11 7 10 5-5 9 7H4" fill="#f9d59a"/></svg>
+        <span>Goal Tracker</span>
+      </a>
+      <nav class="view-tabs" aria-label="Planner view">
+        <button type="button" data-level="day" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-day"/></svg>Day</button>
+        <button type="button" data-level="week"><svg class="ico" aria-hidden="true"><use href="#i-week"/></svg>Week</button>
+        <button type="button" data-level="month"><svg class="ico" aria-hidden="true"><use href="#i-month"/></svg>Month</button>
+      </nav>
+      <button type="button" class="transfer-button" id="plan-transfer" aria-label="Transfer plan"><svg class="ico" aria-hidden="true"><use href="#i-transfer"/></svg><span>Transfer plan</span></button>
+    </div>
+  </header>
+  <main class="workspace">
+    <section class="folio" aria-labelledby="period-title">
+      <div class="hero">
+        <canvas id="trail-art" aria-hidden="true"></canvas>
+        <div class="hero-copy">
+          <p id="period-kicker" class="date-line"></p>
+          <h1 id="period-title">Today's <em>plan</em></h1>
+          <button id="add" class="hero-add" type="button" data-action="add"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span id="add-label">Add task</span></button>
+        </div>
+      </div>
+      <div class="calendar-panel">
+        <div class="calendar-toolbar">
+          <label class="jump-date"><svg class="ico" aria-hidden="true"><use href="#i-week"/></svg><span id="calendar-title">Calendar</span><input id="jump-date" type="date" min="0002-01-01" max="9998-12-31" aria-label="Jump to date"></label>
+          <div class="date-controls" aria-label="Change period">
+            <button type="button" class="icon-button" data-action="previous" aria-label="Previous day"><svg class="ico back" aria-hidden="true"><use href="#i-next"/></svg></button>
+            <button type="button" class="today-button" data-action="today">Today</button>
+            <button type="button" class="icon-button" data-action="next" aria-label="Next day"><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></button>
+          </div>
+        </div>
+        <div id="calendar" aria-label="Select a date"></div>
+      </div>
+    </section>
+    <div class="plan-columns">
+      <div class="main-column">
+        <section class="card agenda" aria-labelledby="agenda-title">
+          <div class="section-heading"><h2 id="agenda-title">Daily tasks</h2><span id="item-count" class="count"></span></div>
+          <form id="quick-add" class="quick-add">
+            <svg class="ico" aria-hidden="true"><use href="#i-pencil"/></svg>
+            <input id="quick-title" aria-label="New task title" maxlength="200" autocomplete="off" placeholder="Write a task…">
+            <button id="quick-submit" type="submit" aria-label="Save task" title="Save task"><svg class="ico" aria-hidden="true"><use href="#i-enter"/></svg></button>
+          </form>
+          <div id="items"></div>
+        </section>
+        <section class="card overview-card" id="overview-card" aria-labelledby="overview-title" hidden>
+          <div class="section-heading"><h2 id="overview-title"></h2></div><div id="overview"></div>
+        </section>
+      </div>
+      <aside class="side-column">
+        <section class="card progress-card" aria-labelledby="progress-title">
+          <div class="progress-heading"><svg class="ico" aria-hidden="true"><use href="#i-flag"/></svg><h2 id="progress-title">Day progress</h2></div>
+          <div id="progress" class="progress-summary">
+            <p class="progress-value" aria-hidden="true"><span id="progress-number">0</span><small>%</small></p>
+            <div class="progress-track" role="progressbar" aria-labelledby="progress-title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill"></div></div>
+            <p id="progress-note" class="progress-note"></p>
+          </div>
+        </section>
+        <section class="related-card" aria-labelledby="related-title">
+          <div class="section-heading"><h2 id="related-title">Other plans</h2></div><div id="related"></div>
+        </section>
+      </aside>
+    </div>
+    <footer class="tracker-footer">
+      <span class="save-status"><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg><span id="storage-status">Saved on this device</span></span>
+      <div class="footer-links"><!-- android-download --><a href="https://codingwithtom.com/">Coding with Tom<svg class="ico" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+    </footer>
+    <noscript><p>Enable JavaScript to use the tracker.</p></noscript>
+  </main>
+  <dialog id="editor" aria-labelledby="editor-heading">
+    <form id="edit-form">
+      <div class="edit-heading"><h2 id="editor-heading"></h2><button type="button" class="close" data-action="close" aria-label="Close editor">×</button></div>
+      <label class="field">Title<input id="edit-title" name="title" required maxlength="200" autocomplete="off" placeholder="What would you like to do?"></label>
+      <details id="edit-options" class="edit-options">
+        <summary id="options-label">Schedule &amp; link</summary>
+        <div class="field-row">
+          <label class="field"><span id="date-label">Date</span><input type="date" id="edit-date" name="date" min="0002-01-01" max="9998-12-31" required></label>
+          <label id="time-field" class="field">Time <span class="optional">Optional</span><input type="time" id="edit-time" name="time"></label>
+        </div>
+        <p class="field-hint" id="date-hint" hidden></p>
+        <label id="parent-field" class="field"><span id="parent-label"></span><select id="edit-parent" name="parent"></select></label>
+      </details>
+      <div id="linked-items"></div>
+      <p id="editor-error" class="form-error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="button" id="delete" class="text-button danger" data-action="delete">Delete</button>
+        <button type="button" class="secondary" data-action="close">Cancel</button>
+        <button type="submit" class="primary" id="save">Save</button>
+      </div>
+      <div id="delete-confirm" class="confirm" hidden>
+        <p id="delete-question"></p><button type="button" class="secondary" data-action="keep">Keep it</button><button type="button" class="destructive" data-action="delete-confirm">Delete</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" hidden><span id="toast-message" role="status"></span><button type="button" id="toast-undo" data-action="undo" hidden>Undo</button><button type="button" class="toast-close" data-action="dismiss" aria-label="Dismiss message">×</button></div>
+</body>
+</html>

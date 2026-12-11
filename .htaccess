@@ -1,0 +1,7 @@
+# Portfolio deep links served by the built frontend.
+RewriteEngine On
+RewriteRule ^(?:about|contact|projects|apps|JavaScriptIDE|progress-tracker)/?$ /index.html [L,NC]
+RewriteRule ^(?:label-maker|label-maker2|label-maker-2|games/spirit-quest|games/forest-platformer|meal-tracker)/?$ /index.html [L,NC]
+RewriteRule ^(?:simplydo|birthday-invitation-maker|osrs-wilderness|grow-app|math|math/quiz)/?$ /index.html [L,NC]
+RewriteRule ^(?:highlighter|sentence-starters|starter|tuner|writer|tpc/home)/?$ /index.html [L,NC]
+RewriteRule ^(?:tpc/chat|tpc/about)/?$ /index.html [L,NC]
